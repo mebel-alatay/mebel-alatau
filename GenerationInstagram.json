@@ -1,0 +1,258 @@
+{
+  "name": "Цепочка 6 - Генерация видео Replicate + Instagram Reels",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "start-node",
+      "name": "Входные данные из Цепочки 5",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Заменяем локальный URL на публичный домен\nconst items = $input.all();\nreturn items.map(item => {\n  const photoUrl = (item.json.photo_url || '').replace(\n    'http://172.18.0.1:8082',\n    'https://admin.mebel-alatay.kz'\n  );\n  \n  // Промпт для Replicate на основе данных дивана\n  const prompt = `Cinematic smooth slow camera movement around a luxury sofa named ${item.json.product_name}, beautiful modern interior, warm soft lighting, high quality furniture advertisement, vertical 9:16 video`;\n  \n  return {\n    json: {\n      ...item.json,\n      public_photo_url: photoUrl,\n      replicate_prompt: prompt\n    }\n  };\n});"
+      },
+      "id": "prepare-url",
+      "name": "Подготовка URL и промпта",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/models/minimax/video-01/predictions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": []
+        },
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"prompt\": \"{{ $json.replicate_prompt }}\",\n    \"first_frame_image\": \"{{ $json.public_photo_url }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "replicate-create",
+      "name": "Replicate - Создать задачу",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "replicate-api",
+          "name": "Replicate API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Сохраняем ID задачи и данные дивана для polling\nconst prediction = $input.first().json;\nconst prevData = $('Подготовка URL и промпта').first().json;\n\nreturn [{\n  json: {\n    prediction_id: prediction.id,\n    prediction_status: prediction.status,\n    polling_url: prediction.urls?.get,\n    // Сохраняем все данные дивана\n    product_name: prevData.product_name,\n    caption: prevData.caption,\n    hashtags: prevData.hashtags,\n    hook: prevData.hook,\n    price: prevData.price,\n    public_photo_url: prevData.public_photo_url,\n    video_url: prevData.video_url\n  }\n}];"
+      },
+      "id": "save-prediction-id",
+      "name": "Сохранить ID задачи",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "amount": 20,
+        "unit": "seconds"
+      },
+      "id": "wait-node",
+      "name": "Ждать 20 секунд",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [880, 300],
+      "webhookId": "wait-replicate"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.replicate.com/v1/predictions/{{ $json.prediction_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "check-status",
+      "name": "Проверить статус",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "replicate-api",
+          "name": "Replicate API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Объединяем статус с данными дивана\nconst status = $input.first().json;\nconst savedData = $('Сохранить ID задачи').first().json;\n\nreturn [{\n  json: {\n    ...savedData,\n    prediction_status: status.status,\n    generated_video_url: status.output || null,\n    error: status.error || null\n  }\n}];"
+      },
+      "id": "merge-status",
+      "name": "Объединить данные",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "check-succeeded",
+              "leftValue": "={{ $json.prediction_status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-succeeded",
+      "name": "Видео готово?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1540, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Подготавливаем данные для публикации в Instagram\nconst data = $input.first().json;\n\n// Полный caption с хэштегами\nconst fullCaption = `${data.caption}\\n\\n${data.hashtags}`;\n\n// URL сгенерированного видео от Replicate\nconst videoUrl = Array.isArray(data.generated_video_url) \n  ? data.generated_video_url[0] \n  : data.generated_video_url;\n\nreturn [{\n  json: {\n    ...data,\n    final_video_url: videoUrl,\n    full_caption: fullCaption\n  }\n}];"
+      },
+      "id": "prepare-instagram",
+      "name": "Подготовить для Instagram",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1760, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/YOUR_IG_USER_ID/media",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"media_type\": \"REELS\",\n  \"video_url\": \"{{ $json.final_video_url }}\",\n  \"caption\": \"{{ $json.full_caption }}\",\n  \"share_to_feed\": true,\n  \"access_token\": \"YOUR_ACCESS_TOKEN\"\n}",
+        "options": {}
+      },
+      "id": "instagram-create-container",
+      "name": "Instagram - Создать контейнер",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, 180]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "wait-instagram",
+      "name": "Ждать обработку Instagram 30 сек",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [2200, 180],
+      "webhookId": "wait-instagram"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/YOUR_IG_USER_ID/media_publish",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"creation_id\": \"{{ $json.id }}\",\n  \"access_token\": \"YOUR_ACCESS_TOKEN\"\n}",
+        "options": {}
+      },
+      "id": "instagram-publish",
+      "name": "Instagram - Опубликовать Reel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2420, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Логируем результат\nconst result = $input.first().json;\nconsole.log('✅ Reel опубликован! ID:', result.id);\nreturn [{\n  json: {\n    success: true,\n    instagram_post_id: result.id,\n    message: 'Reel успешно опубликован в Instagram'\n  }\n}];"
+      },
+      "id": "success-log",
+      "name": "Успех - Reel опубликован",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2640, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Возвращаем к polling если ещё не готово\nconst data = $input.first().json;\nif (data.prediction_status === 'failed') {\n  throw new Error(`Replicate ошибка: ${data.error}`);\n}\nconsole.log('⏳ Статус:', data.prediction_status, '- ждём ещё...');\nreturn [$input.first()];"
+      },
+      "id": "not-ready",
+      "name": "Ещё не готово - повторить",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1760, 420]
+    }
+  ],
+  "connections": {
+    "Входные данные из Цепочки 5": {
+      "main": [[{"node": "Подготовка URL и промпта", "type": "main", "index": 0}]]
+    },
+    "Подготовка URL и промпта": {
+      "main": [[{"node": "Replicate - Создать задачу", "type": "main", "index": 0}]]
+    },
+    "Replicate - Создать задачу": {
+      "main": [[{"node": "Сохранить ID задачи", "type": "main", "index": 0}]]
+    },
+    "Сохранить ID задачи": {
+      "main": [[{"node": "Ждать 20 секунд", "type": "main", "index": 0}]]
+    },
+    "Ждать 20 секунд": {
+      "main": [[{"node": "Проверить статус", "type": "main", "index": 0}]]
+    },
+    "Проверить статус": {
+      "main": [[{"node": "Объединить данные", "type": "main", "index": 0}]]
+    },
+    "Объединить данные": {
+      "main": [[{"node": "Видео готово?", "type": "main", "index": 0}]]
+    },
+    "Видео готово?": {
+      "main": [
+        [{"node": "Подготовить для Instagram", "type": "main", "index": 0}],
+        [{"node": "Ещё не готово - повторить", "type": "main", "index": 0}]
+      ]
+    },
+    "Подготовить для Instagram": {
+      "main": [[{"node": "Instagram - Создать контейнер", "type": "main", "index": 0}]]
+    },
+    "Instagram - Создать контейнер": {
+      "main": [[{"node": "Ждать обработку Instagram 30 сек", "type": "main", "index": 0}]]
+    },
+    "Ждать обработку Instagram 30 сек": {
+      "main": [[{"node": "Instagram - Опубликовать Reel", "type": "main", "index": 0}]]
+    },
+    "Instagram - Опубликовать Reel": {
+      "main": [[{"node": "Успех - Reel опубликован", "type": "main", "index": 0}]]
+    },
+    "Ещё не готово - повторить": {
+      "main": [[{"node": "Ждать 20 секунд", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,49 @@
+# Secrets and keys — NEVER in GitHub
+CREDENTIALS.md
+.env
+*.env
+config.secret.php
+.ssh/
+*.pem
+*.rsa
+*_rsa
+*_rsa.pub
+
+# Backups (created by db-backup.ps1 / server-download.ps1)
+backup/
+
+# Temporary and junk files
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+*.bak
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Claude memory (local only)
+.claude/
+
+# Temp files with broken names
+", inject +"
+CUsersUserAppDataLocalTempcreate_reel_worker.php
+DBooksIIProjectAIProjectNurgulSalemsofaadmin_colors.php
+
+# Adobe Premiere Pro project files (large, not code)
+*.prproj
+*.PRV/
+*.cfa
+*.pek
+Posts/Instagram/Adobe Premiere Pro*/
+Posts/Instagram/Adobe Premiere Pro Captured*/
+
+# Large video files for Instagram (not part of site code)
+Posts/Instagram/*.mp4
+Posts/Instagram/*.wav
+Posts/*.mp4
+
+# Large photos for Instagram (not part of site code)
+Posts/Instagram/Rakhat/

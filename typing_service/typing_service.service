@@ -1,0 +1,13 @@
+[Unit]
+Description=Mebel Alatau Typing Service
+After=network.target
+
+[Service]
+User=root
+WorkingDirectory=/opt/typing_service
+ExecStart=/usr/bin/python3 /opt/typing_service/typing_service.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

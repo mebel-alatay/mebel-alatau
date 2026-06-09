@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Mebel Alatau — качественная мебель в Алматы. Кухни, спальни, гостиные на заказ и в наличии." />
+  <title>Mebel Alatau — Мебель в Алматы</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a href="#top" class="logo">
+        <span class="logo__icon">🪑</span>
+        <span class="logo__text">Mebel<strong>Alatau</strong></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#about">О нас</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#advantages">Преимущества</a>
+        <a href="#contact">Контакты</a>
+      </nav>
+      <button class="burger" id="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__text">
+        <h1>Мебель для вашего<br>уютного дома</h1>
+        <p>Изготавливаем мебель на заказ и продаём готовые решения для кухни, спальни и гостиной. Доставка по Алматы.</p>
+        <div class="hero__buttons">
+          <a href="#catalog" class="btn btn--primary">Смотреть каталог</a>
+          <a href="#contact" class="btn btn--outline">Получить консультацию</a>
+        </div>
+      </div>
+      <div class="hero__image">
+        <div class="hero__img-placeholder">
+          <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#f0e8df"/>
+            <!-- Floor -->
+            <rect x="0" y="220" width="400" height="80" fill="#d4c4b0"/>
+            <!-- Wall -->
+            <rect x="0" y="0" width="400" height="220" fill="#faf5ef"/>
+            <!-- Sofa body -->
+            <rect x="60" y="150" width="280" height="70" rx="8" fill="#8b6f5e"/>
+            <!-- Sofa back -->
+            <rect x="60" y="120" width="280" height="45" rx="8" fill="#7a5e4e"/>
+            <!-- Sofa cushions -->
+            <rect x="75" y="130" width="80" height="35" rx="6" fill="#9e7d6a"/>
+            <rect x="165" y="130" width="80" height="35" rx="6" fill="#9e7d6a"/>
+            <rect x="255" y="130" width="70" height="35" rx="6" fill="#9e7d6a"/>
+            <!-- Sofa armrests -->
+            <rect x="45" y="130" width="25" height="90" rx="6" fill="#7a5e4e"/>
+            <rect x="330" y="130" width="25" height="90" rx="6" fill="#7a5e4e"/>
+            <!-- Sofa legs -->
+            <rect x="75" y="215" width="12" height="15" rx="3" fill="#5c4030"/>
+            <rect x="310" y="215" width="12" height="15" rx="3" fill="#5c4030"/>
+            <!-- Coffee table -->
+            <rect x="140" y="200" width="120" height="8" rx="4" fill="#6b4f3a"/>
+            <rect x="150" y="208" width="10" height="18" rx="2" fill="#5c4030"/>
+            <rect x="240" y="208" width="10" height="18" rx="2" fill="#5c4030"/>
+            <!-- Plant -->
+            <rect x="310" y="170" width="12" height="50" rx="2" fill="#8b6f3a"/>
+            <ellipse cx="316" cy="155" rx="28" ry="30" fill="#5a8a4a"/>
+            <ellipse cx="300" cy="165" rx="18" ry="20" fill="#4a7a3a"/>
+            <ellipse cx="332" cy="162" rx="16" ry="18" fill="#6a9a5a"/>
+            <!-- Lamp -->
+            <rect x="55" y="50" width="6" height="80" fill="#c0a070"/>
+            <polygon points="30,50 85,50 75,20 40,20" fill="#e8c870"/>
+            <!-- Window -->
+            <rect x="150" y="20" width="100" height="80" rx="4" fill="#d0e8f5" stroke="#b0c8d5" stroke-width="2"/>
+            <line x1="200" y1="20" x2="200" y2="100" stroke="#b0c8d5" stroke-width="2"/>
+            <line x1="150" y1="60" x2="250" y2="60" stroke="#b0c8d5" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about section" id="about">
+    <div class="container">
+      <div class="section__header">
+        <h2>О компании</h2>
+        <p>Более 10 лет создаём удобную и красивую мебель для алматинских семей</p>
+      </div>
+      <div class="about__grid">
+        <div class="about__card">
+          <div class="about__icon">🏭</div>
+          <h3>Собственное производство</h3>
+          <p>Мы производим мебель на собственных мощностях, поэтому контролируем качество каждого изделия от материала до упаковки.</p>
+        </div>
+        <div class="about__card">
+          <div class="about__icon">📐</div>
+          <h3>Мебель на заказ</h3>
+          <p>Разработаем проект под размеры вашего помещения, предложим материалы и цвета на любой вкус и бюджет.</p>
+        </div>
+        <div class="about__card">
+          <div class="about__icon">🚚</div>
+          <h3>Доставка и сборка</h3>
+          <p>Доставляем по всей Алматы. Опытные мастера соберут и установят мебель в удобное для вас время.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATALOG -->
+  <section class="catalog section" id="catalog">
+    <div class="container">
+      <div class="section__header">
+        <h2>Каталог</h2>
+        <p>Выберите нужную категорию и свяжитесь с нами для уточнения наличия и цен</p>
+      </div>
+      <div class="catalog__grid">
+        <div class="catalog__item">
+          <div class="catalog__img" style="background:#f5e6d3">
+            <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+              <!-- Kitchen cabinet -->
+              <rect x="20" y="40" width="160" height="100" rx="4" fill="#c8a882"/>
+              <rect x="20" y="40" width="160" height="50" rx="4" fill="#d4b896"/>
+              <line x1="20" y1="90" x2="180" y2="90" stroke="#b89060" stroke-width="2"/>
+              <line x1="100" y1="40" x2="100" y2="90" stroke="#b89060" stroke-width="2"/>
+              <line x1="100" y1="90" x2="100" y2="140" stroke="#b89060" stroke-width="2"/>
+              <circle cx="85" cy="65" r="5" fill="#8b6540"/>
+              <circle cx="115" cy="65" r="5" fill="#8b6540"/>
+              <circle cx="85" cy="115" r="5" fill="#8b6540"/>
+              <circle cx="115" cy="115" r="5" fill="#8b6540"/>
+              <!-- Countertop -->
+              <rect x="15" y="85" width="170" height="10" rx="2" fill="#a0a0a0"/>
+            </svg>
+          </div>
+          <div class="catalog__info">
+            <h3>Кухни</h3>
+            <p>Угловые, прямые, П-образные кухонные гарнитуры. Материалы: ЛДСП, МДФ, шпон.</p>
+            <a href="#contact" class="btn btn--sm">Узнать цену</a>
+          </div>
+        </div>
+        <div class="catalog__item">
+          <div class="catalog__img" style="background:#e8eef5">
+            <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+              <!-- Bed -->
+              <rect x="20" y="90" width="160" height="50" rx="4" fill="#8fa8c8"/>
+              <rect x="20" y="60" width="160" height="35" rx="4" fill="#7090b0"/>
+              <!-- Headboard -->
+              <rect x="15" y="30" width="170" height="35" rx="8" fill="#5a7898"/>
+              <!-- Pillows -->
+              <rect x="30" y="65" width="60" height="25" rx="6" fill="#d0dff0"/>
+              <rect x="110" y="65" width="60" height="25" rx="6" fill="#d0dff0"/>
+              <!-- Blanket -->
+              <rect x="20" y="90" width="160" height="30" rx="4" fill="#b8cce0"/>
+              <!-- Legs -->
+              <rect x="25" y="135" width="10" height="15" rx="2" fill="#4a6888"/>
+              <rect x="165" y="135" width="10" height="15" rx="2" fill="#4a6888"/>
+            </svg>
+          </div>
+          <div class="catalog__info">
+            <h3>Спальни</h3>
+            <p>Кровати, шкафы-купе, комоды, тумбочки. Готовые гарнитуры и отдельные изделия.</p>
+            <a href="#contact" class="btn btn--sm">Узнать цену</a>
+          </div>
+        </div>
+        <div class="catalog__item">
+          <div class="catalog__img" style="background:#f0ece8">
+            <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sofa -->
+              <rect x="20" y="80" width="160" height="60" rx="6" fill="#a07858"/>
+              <rect x="20" y="55" width="160" height="35" rx="6" fill="#8b6540"/>
+              <!-- Cushions -->
+              <rect x="30" y="62" width="55" height="28" rx="5" fill="#b08060"/>
+              <rect x="93" y="62" width="55" height="28" rx="5" fill="#b08060"/>
+              <!-- Armrests -->
+              <rect x="10" y="58" width="18" height="82" rx="5" fill="#7a5030"/>
+              <rect x="172" y="58" width="18" height="82" rx="5" fill="#7a5030"/>
+              <!-- Legs -->
+              <rect x="28" y="134" width="10" height="14" rx="2" fill="#5a3820"/>
+              <rect x="162" y="134" width="10" height="14" rx="2" fill="#5a3820"/>
+              <!-- TV stand -->
+              <rect x="30" y="30" width="140" height="18" rx="3" fill="#6a5040"/>
+              <rect x="50" y="20" width="100" height="14" rx="2" fill="#3a3a3a"/>
+            </svg>
+          </div>
+          <div class="catalog__info">
+            <h3>Гостиные</h3>
+            <p>Диваны, кресла, журнальные столики, TV-стойки и стеллажи для гостиной.</p>
+            <a href="#contact" class="btn btn--sm">Узнать цену</a>
+          </div>
+        </div>
+        <div class="catalog__item">
+          <div class="catalog__img" style="background:#eef5ee">
+            <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+              <!-- Wardrobe -->
+              <rect x="30" y="20" width="140" height="130" rx="4" fill="#90a878"/>
+              <line x1="100" y1="20" x2="100" y2="150" stroke="#708060" stroke-width="2"/>
+              <!-- Handles -->
+              <rect x="88" y="80" width="6" height="20" rx="3" fill="#506040"/>
+              <rect x="106" y="80" width="6" height="20" rx="3" fill="#506040"/>
+              <!-- Top panel -->
+              <rect x="30" y="20" width="140" height="12" rx="4" fill="#a0b888"/>
+              <!-- Bottom panel -->
+              <rect x="30" y="140" width="140" height="10" rx="4" fill="#a0b888"/>
+              <!-- Feet -->
+              <rect x="40" y="148" width="12" height="12" rx="2" fill="#607050"/>
+              <rect x="148" y="148" width="12" height="12" rx="2" fill="#607050"/>
+            </svg>
+          </div>
+          <div class="catalog__info">
+            <h3>Шкафы и прихожие</h3>
+            <p>Шкафы-купе, встроенные шкафы, прихожие с зеркалами на заказ по вашим размерам.</p>
+            <a href="#contact" class="btn btn--sm">Узнать цену</a>
+          </div>
+        </div>
+        <div class="catalog__item">
+          <div class="catalog__img" style="background:#faf3e0">
+            <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+              <!-- Table top -->
+              <ellipse cx="100" cy="70" rx="80" ry="30" fill="#c8a050"/>
+              <ellipse cx="100" cy="65" rx="80" ry="28" fill="#d4b060"/>
+              <!-- Table leg -->
+              <rect x="90" y="88" width="20" height="55" rx="4" fill="#b08040"/>
+              <!-- Base -->
+              <rect x="55" y="138" width="90" height="12" rx="6" fill="#c09050"/>
+              <!-- Chairs around table -->
+              <rect x="15" y="55" width="30" height="40" rx="4" fill="#8b6540" opacity="0.7"/>
+              <rect x="155" y="55" width="30" height="40" rx="4" fill="#8b6540" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="catalog__info">
+            <h3>Столы и стулья</h3>
+            <p>Обеденные столы, компьютерные столы, офисные кресла и стулья для кухни.</p>
+            <a href="#contact" class="btn btn--sm">Узнать цену</a>
+          </div>
+        </div>
+        <div class="catalog__item">
+          <div class="catalog__img" style="background:#f5edf5">
+            <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+              <!-- Desk with shelves -->
+              <rect x="20" y="100" width="160" height="10" rx="3" fill="#b090b8"/>
+              <rect x="20" y="110" width="10" height="40" rx="2" fill="#9878a0"/>
+              <rect x="170" y="110" width="10" height="40" rx="2" fill="#9878a0"/>
+              <!-- Shelves -->
+              <rect x="20" y="20" width="160" height="8" rx="3" fill="#b090b8"/>
+              <rect x="20" y="50" width="160" height="8" rx="3" fill="#b090b8"/>
+              <rect x="20" y="80" width="160" height="8" rx="3" fill="#b090b8"/>
+              <rect x="20" y="20" width="8" height="70" rx="2" fill="#9878a0"/>
+              <rect x="172" y="20" width="8" height="70" rx="2" fill="#9878a0"/>
+              <!-- Books on shelf -->
+              <rect x="30" y="25" width="12" height="22" rx="1" fill="#e07070"/>
+              <rect x="43" y="25" width="10" height="22" rx="1" fill="#70a0e0"/>
+              <rect x="54" y="25" width="14" height="22" rx="1" fill="#70c070"/>
+              <rect x="69" y="25" width="10" height="22" rx="1" fill="#e0c070"/>
+            </svg>
+          </div>
+          <div class="catalog__info">
+            <h3>Детская и офис</h3>
+            <p>Детские кровати, письменные столы, стеллажи, офисная мебель для дома и бизнеса.</p>
+            <a href="#contact" class="btn btn--sm">Узнать цену</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADVANTAGES -->
+  <section class="advantages section" id="advantages">
+    <div class="container">
+      <div class="section__header">
+        <h2>Почему выбирают нас</h2>
+      </div>
+      <div class="advantages__grid">
+        <div class="advantage">
+          <div class="advantage__num">01</div>
+          <h3>Гарантия качества</h3>
+          <p>Даём гарантию 2 года на все изделия. Используем сертифицированные материалы, безопасные для здоровья.</p>
+        </div>
+        <div class="advantage">
+          <div class="advantage__num">02</div>
+          <h3>Честные цены</h3>
+          <p>Работаем без посредников — напрямую от производителя. Итоговая цена фиксируется в договоре.</p>
+        </div>
+        <div class="advantage">
+          <div class="advantage__num">03</div>
+          <h3>Точные сроки</h3>
+          <p>Стандартные изделия — от 7 дней. Мебель на заказ — от 14 до 30 рабочих дней. Соблюдаем договорённости.</p>
+        </div>
+        <div class="advantage">
+          <div class="advantage__num">04</div>
+          <h3>Бесплатный замер</h3>
+          <p>Наш дизайнер приедет на замер бесплатно, поможет с выбором материалов и подготовит проект.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact section" id="contact">
+    <div class="container">
+      <div class="section__header">
+        <h2>Связаться с нами</h2>
+        <p>Оставьте заявку — мы перезвоним в течение 30 минут</p>
+      </div>
+      <div class="contact__inner">
+        <form class="contact__form" id="contactForm" novalidate>
+          <div class="form__group">
+            <label for="name">Ваше имя</label>
+            <input type="text" id="name" name="name" placeholder="Как вас зовут?" required />
+          </div>
+          <div class="form__group">
+            <label for="phone">Телефон</label>
+            <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" required />
+          </div>
+          <div class="form__group">
+            <label for="message">Что интересует?</label>
+            <textarea id="message" name="message" rows="4" placeholder="Опишите, что вам нужно..."></textarea>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Отправить заявку</button>
+          <div class="form__success" id="formSuccess">Спасибо! Мы скоро свяжемся с вами.</div>
+        </form>
+        <div class="contact__info">
+          <div class="contact__item">
+            <div class="contact__icon">📍</div>
+            <div>
+              <strong>Адрес</strong>
+              <p>г. Алматы, ул. [Ваш адрес]</p>
+            </div>
+          </div>
+          <div class="contact__item">
+            <div class="contact__icon">📞</div>
+            <div>
+              <strong>Телефон</strong>
+              <p><a href="tel:+77001234567">+7 (700) 123-45-67</a></p>
+            </div>
+          </div>
+          <div class="contact__item">
+            <div class="contact__icon">⏰</div>
+            <div>
+              <strong>Режим работы</strong>
+              <p>Пн–Пт: 9:00–18:00<br>Сб: 10:00–16:00</p>
+            </div>
+          </div>
+          <div class="contact__item">
+            <div class="contact__icon">💬</div>
+            <div>
+              <strong>WhatsApp</strong>
+              <p><a href="https://wa.me/77001234567" target="_blank" rel="noopener">Написать в WhatsApp</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a href="#top" class="logo logo--white">
+        <span class="logo__icon">🪑</span>
+        <span class="logo__text">Mebel<strong>Alatau</strong></span>
+      </a>
+      <p class="footer__copy">© 2026 MebelAlatau. Все права защищены.</p>
+      <nav class="footer__nav">
+        <a href="#about">О нас</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#contact">Контакты</a>
+      </nav>
+    </div>
+  </footer>
+
+  <a href="#top" class="scroll-top" id="scrollTop" aria-label="Наверх">↑</a>
+
+  <script src="script.js"></script>
+</body>
+</html>

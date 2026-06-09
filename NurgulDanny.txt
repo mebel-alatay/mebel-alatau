@@ -1,0 +1,99 @@
+10 мая 2026 года
+
+
+*******************
+Firefox
+---------
+neluzak312@gmail.com
+Пароль: NurgulS@lem2026
+
+*****************************
+Gmail
+-----------
+neluzak312@gmail.com
+Nurgul10
+Резервный адрес: meirban2018@gmail.com
+
+*****************************
+
+https://hoster.kz/
+-------------------
+Ваш логин: h-155314
+Ваш пароль: 1GV^?vpdAsfz
+--------------------
+Домен: mebel-alatau.kz
+IP: 89.207.252.139
+Пароль: NurgulS@lem2026
+
+
+
+******************************
+
+Claude.ai
+---------
+neluzak312@gmail.com
+
+******************************
+GITHUB
+-------
+neluzak312@gmail.com
+Пароль: NurgulS@lem2026
+
+********************************
+REPLICATE
+---------
+Email: neluzak312@gmail.com
+Username: mebel-alatau
+Token name: mebel-alatau
+API: SEE_CREDENTIALS_MD
+
+*********************************
+
+Nginx Proxy Manager
+-------------------
+                                                                                          
+  http://89.207.252.139:81
+                                              
+  Логин: Nurgul                
+  neluzak312@gmail.com
+  Пароль: NurgulS@lem2026
+
+***************************************
+MySQL
+------
+- База: mebel_alatau                        
+- Пользователь: mebel_user 
+- Пароль: SEE_CREDENTIALS_MD
+
+phpMyAdmin
+----------
+https://db.mebel-alatau.kz                                                                                                                                                                              
+                                          
+  Войдите с этими данными:                                                                                                                                                                                
+  - Сервер: 172.17.0.1                                                                                                                                                                                    
+  - Пользователь: root
+  - Пароль: SEE_CREDENTIALS_MD
+
+****************************************
+n8n.mebel-alatau.kz
+-------------------
+neluzak312@gmail.com
+NurgulS@lem2026
+
+****************************************
+FileZilla
+-----------
+  	Поле   	│              Значение                                                                                                                                                                  
+
+  │ Protocol   │ SFTP - SSH File Transfer Protocol   
+  │ Host       │ 89.207.252.139                      
+  │ Port       │ 22                                  
+  │ Logon Type │ Key file                            
+  │ User       │ root                                
+  │ Key file   │ C:\Users\User\.ssh\mebel_alatau_rsa 
+
+
+
+
+
+

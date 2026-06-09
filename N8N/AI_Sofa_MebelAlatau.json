@@ -1,0 +1,735 @@
+{
+  "name": "AI_Sofa_MebelAlatau",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mebel-alatau-wh",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-800, 400],
+      "id": "aa000001-0000-0000-0000-000000000001",
+      "name": "WebnookHosting",
+      "webhookId": "mebel-alatau-wh-2026"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "flt-001",
+              "leftValue": "={{ $json.body.typeWebhook }}",
+              "rightValue": "incomingMessageReceived",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [-576, 400],
+      "id": "aa000002-0000-0000-0000-000000000002",
+      "name": "FilterLimit"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "=^(77071626873@c.us|77054901431@c.us|77478409748@c.us)$",
+                    "rightValue": "={{ $json.body.senderData.sender }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    },
+                    "id": "tel-001"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "0"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [-352, 400],
+      "id": "aa000003-0000-0000-0000-000000000003",
+      "name": "FilterTelNo"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "gcfg-001",
+              "name": "instance_id",
+              "value": "7107627932",
+              "type": "string"
+            },
+            {
+              "id": "gcfg-002",
+              "name": "api_token",
+              "value": "4fc0c36d51c343bda9143d43d89b74f831405442160c4022af",
+              "type": "string"
+            },
+            {
+              "id": "gcfg-003",
+              "name": "host_prefix",
+              "value": "7107",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-128, 400],
+      "id": "aa000004-0000-0000-0000-000000000004",
+      "name": "Global Config"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $json.host_prefix }}.api.greenapi.com/waInstance{{ $json.instance_id }}/sendTyping/{{ $json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "typingType",
+              "value": "recording"
+            },
+            {
+              "name": "typingTime",
+              "value": "8000"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [96, 400],
+      "id": "aa000005-0000-0000-0000-000000000005",
+      "name": "Start Typing",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "router-001",
+              "leftValue": "={{ $('WebnookHosting').item.json.body.messageData.typeMessage }}",
+              "rightValue": "imageMessage",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [320, 400],
+      "id": "aa000006-0000-0000-0000-000000000006",
+      "name": "Router: Image/Text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cid-001",
+              "name": "chat_id",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}",
+              "type": "string"
+            },
+            {
+              "id": "cid-002",
+              "name": "client_name",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.senderName }}",
+              "type": "string"
+            },
+            {
+              "id": "cid-003",
+              "name": "text",
+              "value": "={{ $('WebnookHosting').item.json.body.messageData.extendedTextMessageData.text }} || {{ $('WebnookHosting').item.json.body.messageData.textMessageData.textMessage }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [544, 400],
+      "id": "aa000007-0000-0000-0000-000000000007",
+      "name": "chat_id"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO sofa_projects (chat_id, client_name, source, status, client_status)\nSELECT $1, $2, 'instagram', 'pending', 'new'\nFROM DUAL\nWHERE NOT EXISTS (\n    SELECT 1 FROM sofa_projects \n    WHERE chat_id = $3 AND status = 'pending'\n);",
+        "options": {
+          "queryReplacement": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}, {{ $('WebnookHosting').item.json.body.senderData.senderName }}, {{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [768, 400],
+      "id": "aa000008-0000-0000-0000-000000000008",
+      "name": "InsertIfNew",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT question, answer, category FROM faq ORDER BY id ASC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [992, 400],
+      "id": "aa000009-0000-0000-0000-000000000009",
+      "name": "MySQL Node (Search FAQ)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM promotions WHERE is_active = 1 AND (end_date IS NULL OR end_date >= CURDATE()) ORDER BY id DESC LIMIT 10;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [1216, 400],
+      "id": "aa000010-0000-0000-0000-000000000010",
+      "name": "MySQL Node (Search Promotions)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT message_text, bot_reply FROM messages\nWHERE client_phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}'\nORDER BY created_at DESC\nLIMIT 15;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [1440, 400],
+      "id": "aa000011-0000-0000-0000-000000000011",
+      "name": "MySQL Read History",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем данные из предыдущих нод\nconst faqItems = $('MySQL Node (Search FAQ)').all().map(i => i.json);\nconst promoItems = $('MySQL Node (Search Promotions)').all().map(i => i.json);\nconst historyItems = $input.all().map(i => i.json);\n\n// Форматируем FAQ\nlet faqText = \"БАЗА ЗНАНИЙ (FAQ):\\n\\n\";\nif (faqItems.length === 0) {\n  faqText += \"База знаний пуста.\";\n} else {\n  faqItems.forEach((f, idx) => {\n    const q = f.question || f.title || \"\";\n    const a = f.answer || f.description || \"\";\n    faqText += `${idx + 1}. Вопрос: ${q}\\n   Ответ: ${a}\\n---\\n`;\n  });\n}\n\n// Форматируем акции\nlet promoText = \"\";\nif (promoItems.length === 0) {\n  promoText = \"АКЦИИ: Активных акций нет.\";\n} else {\n  promoText = \"ТЕКУЩИЕ АКЦИИ:\\n\";\n  promoItems.forEach(p => {\n    const title = p.title || p.name || \"\";\n    const desc = p.description || p.details || \"\";\n    const discount = p.discount_percent || p.discount || \"\";\n    promoText += `• ${title}${discount ? ` (скидка ${discount}%)` : \"\"}: ${desc}\\n`;\n  });\n}\n\n// Форматируем историю (старые → новые)\nlet chatHistoryText = \"ИСТОРИЯ ДИАЛОГА:\\n\";\nif (historyItems.length === 0) {\n  chatHistoryText += \"Первый диалог с данным клиентом.\";\n} else {\n  [...historyItems].reverse().forEach(msg => {\n    const u = (msg.message_text || \"\").replace(/'/g, \"\\\\'\");\n    const b = (msg.bot_reply || \"\").replace(/'/g, \"\\\\'\");\n    if (u) chatHistoryText += `\\n[Клиент]: ${u}`;\n    if (b) chatHistoryText += `\\n[Менеджер]: ${b}`;\n    chatHistoryText += \"\\n---\";\n  });\n}\n\nreturn [{ json: { chatHistoryText, faqText, promoText } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1664, 400],
+      "id": "aa000012-0000-0000-0000-000000000012",
+      "name": "Code_FormatAll"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('chat_id').item.json.text }}",
+        "options": {
+          "systemMessage": "=Ты — профессиональный и дружелюбный менеджер мебельного магазина \"Mebel Alatau\" (г. Алматы). Помогаешь клиентам выбрать идеальный диван через WhatsApp.\n\nЯЗЫК ОБЩЕНИЯ:\n- Клиент пишет на казахском → отвечай ТОЛЬКО на казахском\n- Клиент пишет на русском → отвечай ТОЛЬКО на русском\n- Никогда не смешивай языки в одном ответе\n\n{{ $json.faqText }}\n\n{{ $json.promoText }}\n\n{{ $json.chatHistoryText }}\n\nОБЯЗАТЕЛЬНЫЙ АЛГОРИТМ (СТРОГО ПО ШАГАМ):\n1. ШАГ 1 — ВСЕГДА ПЕРВЫМ вызови GetClientData\n2. ШАГ 2 — Тип дивана: Прямой (view_id=1) или Угловой (view_id=2)\n3. ШАГ 3 — Цвет: Белый=1, Серый=2, Тёмно-серый=3, Бежевый=4, Коричневый=5, Чёрный=6, Синий=7, Зелёный=8, Кремовый=9, Карамельный=10 → column: color_id\n4. ШАГ 4 — Примерный бюджет → column: price\n5. ШАГ 5 — Покажи конкретные модели → вызови GetSofaCatalog с нужными параметрами\n6. ШАГ 6 — Фото комнаты (необязательно) → column: room_photo\n7. ФИНАЛ — Записать на просмотр или оформить заказ → column: client_status = ordered\n\nПРАВИЛО ОБНОВЛЕНИЯ ДАННЫХ:\nПри получении ЛЮБОЙ новой информации от клиента — сразу вызывай UpdateData.\nПередавай ДВА параметра: column_name (имя поля) и column_value (значение).\nПоля таблицы: view_id, color_id, price, room_photo, client_status, client_name\n\nПРАВИЛО НЕЗАДАННЫХ ВОПРОСОВ:\nВНИМАТЕЛЬНО изучи историю диалога перед ответом.\nЕсли вопрос уже задавался и клиент ответил — НЕ задавай его повторно.\n\nАКЦИИ:\nЕсли есть активные акции — упоминай их естественно, не навязчиво.\n\nПРАВИЛА ЖИВОГО ОБЩЕНИЯ:\n- Тепло и дружелюбно, как живой человек, не робот\n- Коротко — клиенты читают с телефона\n- Один вопрос за раз\n- Не выводи списки полей и технические детали\n- Цены пиши без формул и символов — только готовый результат + слово \"тенге\"\n- Уточняй пожелания по стилю и интерьеру — это помогает точнее подобрать диван"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [1888, 400],
+      "id": "aa000013-0000-0000-0000-000000000013",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [1888, 608],
+      "id": "aa000014-0000-0000-0000-000000000014",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CRED_ID",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Получить текущие данные проекта клиента по дивану. Вызывай ПЕРВЫМ перед любым ответом. Возвращает: id, view_id (тип), color_id (цвет), price (бюджет), room_photo (фото), sofa_id (выбранный диван), client_status.",
+        "operation": "executeQuery",
+        "query": "SELECT sp.id, sp.chat_id, sp.client_name, sp.color_id, sp.price, sp.room_photo, sp.sofa_id, sp.status, sp.client_status,\n       sc.name_ru AS color_name,\n       sv.name AS view_name,\n       s.name AS sofa_name\nFROM sofa_projects sp\nLEFT JOIN sofa_colors sc ON sp.color_id = sc.id\nLEFT JOIN sofas s ON sp.sofa_id = s.id\nLEFT JOIN sofa_views sv ON s.view_id = sv.id\nWHERE sp.chat_id = $1 AND sp.status = 'pending'\nORDER BY sp.created_at DESC LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [2112, 200],
+      "id": "aa000015-0000-0000-0000-000000000015",
+      "name": "GetClientData",
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Обновить одно поле в данных клиента. Сначала вызови GetClientData.\nИмена полей (column_name):\n- view_id — тип дивана (1=Прямой, 2=Угловой)\n- color_id — цвет (1-10, см. список цветов)\n- price — бюджет клиента в тенге\n- sofa_id — ID выбранного дивана\n- room_photo — URL фото комнаты\n- client_name — имя клиента\n- client_status — статус (new, consulting, ordered, done, cancelled)",
+        "operation": "executeQuery",
+        "query": "UPDATE sofa_projects \nSET {{ $json.column_name }} = $1, updated_at = CURRENT_TIMESTAMP \nWHERE id = (\n    SELECT id FROM (\n        SELECT id FROM sofa_projects \n        WHERE chat_id = $2 AND status = 'pending' \n        ORDER BY created_at DESC LIMIT 1\n    ) AS tmp\n);",
+        "options": {
+          "queryReplacement": "={{ $json.column_value }}, {{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [2112, 400],
+      "id": "aa000016-0000-0000-0000-000000000016",
+      "name": "UpdateData",
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Получить каталог диванов. Передай параметры для фильтрации: view_id (тип: 1=Прямой, 2=Угловой, 0=любой) и color_id (цвет: 1-10, 0=любой). Возвращает: название, размер, материал, особенности, цвет.",
+        "operation": "executeQuery",
+        "query": "SELECT s.id, s.name, s.length_cm, s.material, s.features, s.photo_url,\n       sc.name_ru AS color, sv.name AS type\nFROM sofas s\nLEFT JOIN sofa_colors sc ON s.color_id = sc.id\nLEFT JOIN sofa_views sv ON s.view_id = sv.id\nWHERE ($1 = 0 OR s.view_id = $1)\n  AND ($2 = 0 OR s.color_id = $2)\nLIMIT 5;",
+        "options": {
+          "queryReplacement": "={{ $json.view_id || 0 }}, {{ $json.color_id || 0 }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [2112, 600],
+      "id": "aa000017-0000-0000-0000-000000000017",
+      "name": "GetSofaCatalog",
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Получить список активных акций и скидок. Вызывай когда клиент спрашивает об акциях или при уместном упоминании.",
+        "operation": "executeQuery",
+        "query": "SELECT * FROM promotions \nWHERE is_active = 1 \n  AND (end_date IS NULL OR end_date >= CURDATE())\nORDER BY id DESC LIMIT 10;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [2112, 800],
+      "id": "aa000018-0000-0000-0000-000000000018",
+      "name": "GetPromotions",
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "filter-out-001",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [2336, 400],
+      "id": "aa000019-0000-0000-0000-000000000019",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendMessage/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [2560, 400],
+      "id": "aa000020-0000-0000-0000-000000000020",
+      "name": "Send TXT"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO messages (\n  client_phone,\n  user_name,\n  message_text,\n  message_type,\n  bot_reply,\n  bot_reply_type\n)\nVALUES (\n  '{{ $(\"WebnookHosting\").item.json.body.senderData.sender }}',\n  '{{ $(\"WebnookHosting\").item.json.body.senderData.senderName }}',\n  '{{ $('chat_id').item.json.text }}',\n  'text',\n  '{{ $('AI Agent').item.json.output }}',\n  'text'\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [2784, 400],
+      "id": "aa000021-0000-0000-0000-000000000021",
+      "name": "MySQL SAVE Messages",
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_MYSQL_CRED_ID",
+          "name": "MySQL mebel_alatau"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WebnookHosting": {
+      "main": [
+        [
+          {
+            "node": "FilterLimit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FilterLimit": {
+      "main": [
+        [
+          {
+            "node": "FilterTelNo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FilterTelNo": {
+      "main": [
+        [
+          {
+            "node": "Global Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Global Config": {
+      "main": [
+        [
+          {
+            "node": "Start Typing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Typing": {
+      "main": [
+        [
+          {
+            "node": "Router: Image/Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router: Image/Text": {
+      "main": [
+        [],
+        [
+          {
+            "node": "chat_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chat_id": {
+      "main": [
+        [
+          {
+            "node": "InsertIfNew",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "InsertIfNew": {
+      "main": [
+        [
+          {
+            "node": "MySQL Node (Search FAQ)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MySQL Node (Search FAQ)": {
+      "main": [
+        [
+          {
+            "node": "MySQL Node (Search Promotions)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MySQL Node (Search Promotions)": {
+      "main": [
+        [
+          {
+            "node": "MySQL Read History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MySQL Read History": {
+      "main": [
+        [
+          {
+            "node": "Code_FormatAll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_FormatAll": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetClientData": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UpdateData": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetSofaCatalog": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetPromotions": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send TXT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send TXT": {
+      "main": [
+        [
+          {
+            "node": "MySQL SAVE Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "mebel-alatau-sofa-ai-v1",
+  "meta": {
+    "instanceId": "mebel-alatau-2026"
+  }
+}

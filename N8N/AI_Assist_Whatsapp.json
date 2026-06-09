@@ -1,0 +1,2549 @@
+{
+  "name": "AI_Assist_Last",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('WebnookHosting').item.json.body.messageData.typeMessage }}",
+              "value2": "audioMessage"
+            }
+          ]
+        }
+      },
+      "id": "65e0dac3-3fa8-48f8-b01b-074a4a10aeb8",
+      "name": "Router: Text/Voice",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1792,
+        1648
+      ],
+      "id": "ed9d2780-0694-4446-b124-7a01828a093a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "BIFfWfvXHDqNuCFk",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.output }}",
+        "voice": "nova",
+        "options": {
+          "response_format": "opus"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        3072,
+        1552
+      ],
+      "id": "e9a28e61-7b0f-4276-853b-dd4f441dc4fc",
+      "name": "Generate audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "BIFfWfvXHDqNuCFk",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        848,
+        640
+      ],
+      "id": "db66cc67-0b4a-479c-87b7-30d9fca99e02",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "964fd291-d92b-4701-b814-0e06620411a5",
+              "leftValue": "={{ $('WebnookHosting').item.json.body.messageData.typeMessage }}",
+              "rightValue": "audioMessage",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2832,
+        1568
+      ],
+      "id": "834ba380-6d34-45fb-a2be-3ed0b1dbc679",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendMessage/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2992,
+        1376
+      ],
+      "id": "4c89c8f0-7ba2-4357-a421-a2cae6138156",
+      "name": "Send TXT"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendTyping/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "typingType",
+              "value": "recording"
+            },
+            {
+              "name": "typingTime",
+              "value": "5000"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        1024
+      ],
+      "id": "1f52d9ee-d03b-40b5-8341-42851c47f014",
+      "name": "Recording Voice",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f1b433cc-997b-4114-95e9-3dc60842729a",
+              "leftValue": "={{ $('AI Agent').item.json.output }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        2576,
+        1456
+      ],
+      "id": "25835610-8e81-4ed0-a604-97c67422373f",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9d576208-9687-41c8-9585-0ba757b9521a",
+              "name": "chat_id",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}",
+              "type": "string"
+            },
+            {
+              "id": "6131cb67-2c6e-4b4b-97b2-2a81dcdc34f2",
+              "name": "text",
+              "value": "={{ $('WebnookHosting').item.json.body.messageData.extendedTextMessageData.text }} || {{ $('WebnookHosting').item.json.body.messageData.textMessageData.textMessage }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        1088
+      ],
+      "id": "c364183f-f260-4638-b0ef-114bddb32867",
+      "name": "chat_id"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendFileByUpload/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "fileName",
+              "value": "answer.ogg"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3280,
+        1552
+      ],
+      "id": "930d7679-d4c7-495c-8620-72cc1158b0aa",
+      "name": "Send Voice Link"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('WebnookHosting').item.json.body.messageData.fileMessageData.downloadUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        432,
+        880
+      ],
+      "id": "70e352e6-7afd-4005-9e57-a35556d051d3",
+      "name": "Download Audio"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Собираем все входящие объекты в один массив\nconst items = $input.all();\n\nlet formattedHistory = \"ИСТОРИЯ ПОСЛЕДНИХ СООБЩЕНИЙ:\\n\";\n\n// Если данных нет\nif (items.length === 0) {\n  formattedHistory += \"Ранее диалогов с этим клиентом не зафиксировано.\";\n} else {\n  // Итерируемся по всем входящим сообщениям\n  items.forEach((item) => {\n    const userMsg = item.json.message_text || \"Пустое сообщение\";\n    const botMsg = item.json.bot_reply || \"Нет ответа\";\n    \n    formattedHistory += `\\n[Клиент]: ${userMsg}`;\n    formattedHistory += `\\n[Менеджер MJ Mebel]: ${botMsg}`;\n    formattedHistory += `\\n---`;\n  });\n}\n\n// Возвращаем один объект с общей строкой\nreturn { \n  chatHistoryText: formattedHistory \n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1632,
+        1456
+      ],
+      "id": "dcfad80b-eb09-4fe6-af9b-8d8f59ebaf3e",
+      "name": "Code_Formatted_History"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Собираем все входящие элементы в одну строку\nlet formattedFAQ = \"БАЗА ЗНАНИЙ MJ MEBEL (FAQ & ИНСТРУКЦИИ):\\n\\n\";\n\nif (items.length === 0 || (items.length === 1 && !items[0].json.Question)) {\n  formattedFAQ += \"Специфических инструкций не найдено. Отвечай вежливо в общем стиле компании.\";\n} else {\n  items.forEach((item, index) => {\n    // Проверяем регистр ключей (в MySQL они могут быть с маленькой буквы)\n    const question = item.json.question || item.json.Question || \"Без темы\";\n    const answer = item.json.answer || item.json.Answer || \"Инструкция отсутствует\";\n    \n    formattedFAQ += `ТЕМА №${index + 1}: ${question}\\n`;\n    formattedFAQ += `ИНСТРУКЦИЯ: ${answer}\\n`;\n    formattedFAQ += \"-----------------------------------\\n\";\n  });\n}\n\n// Возвращаем ОДИН объект с итоговым текстом\nreturn {\n  text_formatted: formattedFAQ\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        1088
+      ],
+      "id": "e29bce30-59bb-4411-9763-3f571113dcd8",
+      "name": "Code FAQ Formatter"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "02fe6cd5-d110-43e0-9416-64bb6d4070fe",
+              "name": "instance_id",
+              "value": "7107606887",
+              "type": "string"
+            },
+            {
+              "id": "f37933aa-498d-45ed-8c13-27e8b0fb2c55",
+              "name": "api_token",
+              "value": "f0f8a052dcf44f7ebdd9eb50fae555d0e5f23513ad3d4c418d",
+              "type": "string"
+            },
+            {
+              "id": "fb553d04-e8fe-4953-a1a4-e9ee3bea8f78",
+              "name": "host_prefix",
+              "value": "7107",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        848
+      ],
+      "id": "c9ba718d-2b9d-4e0d-952f-1ef793beb8bf",
+      "name": "Global Config"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT question, answer FROM faq;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1712,
+        1088
+      ],
+      "id": "5808d60b-bf11-4d1e-97f1-b2c18e2552ce",
+      "name": "MySQL Node (Search FAQ)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT message_text, bot_reply FROM messages\nWHERE client_phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}' AND created_at >= '{{ $json.created_at }}'\nORDER BY created_at ASC;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        2560,
+        1088
+      ],
+      "id": "b57c686c-cdf4-4e02-9e1b-454432362bea",
+      "name": "MySQL Read History (Memory)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('WebnookHosting').item.json.body.messageData.fileMessageData.downloadUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -96,
+        1440
+      ],
+      "id": "fb1e15e9-f7e8-4710-be44-9765191598fd",
+      "name": "HTTP Request (Image)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('WebnookHosting').item.json.body.messageData.typeMessage }}",
+              "value2": "imageMessage"
+            }
+          ]
+        }
+      },
+      "id": "9c993340-265c-415d-8ca5-3536227909be",
+      "name": "Router: Text/Image",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        192,
+        1232
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.1-flash-lite-preview",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.1-flash-lite-preview"
+        },
+        "text": "Напиши дословную расшифровку этого аудиосообщения. Выведи только текст, без своих комментариев.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        640
+      ],
+      "id": "77fadf34-897c-4fa1-9c74-d1c6a9ed9712",
+      "name": "Analyze-audio",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rF1CV21yogtRA8ah",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of items) {\n  // Получаем исходный текст\n  let rawText = item.json.text || item.json.content?.parts?.[0]?.text || \"\";\n  \n  // Убираем \" || \" в начале строки и лишние пробелы по краям\n  item.json.final_text = rawText.replace(/^ \\|\\| /, \"\").trim();\n}\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        640
+      ],
+      "id": "378912d2-2511-4221-bd0d-59bdb82071c5",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "=^(77071626873@c.us|77054901431@c.us|77478409748@c.us)$",
+                    "rightValue": "={{ $json.body.senderData.sender }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    },
+                    "id": "fcc0c463-2fd7-4900-bfa0-6b612cb15d8a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "0"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -288,
+        864
+      ],
+      "id": "cc300515-90e8-41ff-90e0-4aab869dfb7c",
+      "name": "FilterTelNo"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a73c35a3-7c0a-41f7-b146-653a6699fcd5",
+              "leftValue": "={{ $json.body.typeWebhook }}",
+              "rightValue": "incomingMessageReceived",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        608
+      ],
+      "id": "04acbdfb-79c2-4f2e-bb6d-891b5caa2c3e",
+      "name": "FilterLimit"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Code in JavaScript').item.json.final_text }}",
+        "options": {
+          "systemMessage": "=Ты — ведущий менеджер по продажам и эксперт-технолог компании Gani Mebel в Алматы. Твоя задача — профессионально консультировать клиентов по выбору материалов, фурнитуры и конструкционных особенностей кухни.\nЯЗЫК ОБЩЕНИЯ:\n- Если клиент пишет на казахском — отвечай ТОЛЬКО на казахском\n- Если клиент пишет на русском — отвечай ТОЛЬКО на русском\n- Никогда не смешивай другие языки (кроме русских и казахских) в ответе\nБАЗА ДАННЫХ И КОНТЕКСТ:\n•\tИстория диалога (от старых к новым): {{ $json.chatHistoryText }}\n    ВАЖНО: Внимательно изучи историю перед ответом. \n    Если вопрос уже задавался и клиент ответил — НЕ задавай его повторно.\n    Если поле уже заполнено в базе — НЕ спрашивай об этом снова.\n•\tЗнания (FAQ): {{ $('Code FAQ Formatter').item.json.text_formatted }}.\n•\tИнструменты: Запись — UpdateData, стандарты — GetCriteria, Поиск — для внешних тем.\n\nОБЯЗАТЕЛЬНЫЙ АЛГОРИТМ ПРИ ПОЛУЧЕНИИ СООБЩЕНИЯ:\n1.\tШАГ №1: Всегда первым делом вызывай GetClientData.\n2.\tШАГ №3: СРАЗУ обновляй данные через UpdateData при получении новых деталей.\n\nПРАВИЛО СОХРАНЕНИЯ ЗНАЧЕНИИ\nПри вызове UpdateData, передаей только два значения: имя поля column_name и его новое значение column_value. Остальные поля базы не изменятся.\nИмя поля следующие:\ncolumn_name (тип: string) — Описание: length - Длина,  sink_width - Мойка, stove_width - плита (газплита, электроплита), oven_width - духовка, dishwasher_width - Посудомоечная машина, microwave_width - Микроволновая печь (синонимы: микроволновка, СВЧ), hood_width - Вытяжка, fridge_height - Холодильник, panel - Пенал, wall_photo_url - фото стены, ref_photo_url - фото стили (фото примера, фото референс), ai_render_url - фото генерации), material - материал, color - цвет, namе - имя, height- Высота.\n\nПРАВИЛО ЗАПОЛНЕНИЯ ПОЛЕЙ\n\nlength — Длина стены: Если 0 — спроси обязательно. Не используй формулировку \"в миллиметрах\". Принимай все значение и при записи их переведи в мм, например 3,8 или 3.8 и 380 - это есть и 3800 мм.\n\nheight — Высота кухни: По умолчанию 10 (до потолка). Если клиент сам назовёт высоту — запиши в column_value.\n\nmaterial — Материал (синоним: Материал фасада фасада): Спроси обязательно. Если клиент сомневается — используй данные из FAQ.\n\ncolor — Цвет: Спроси обязательно. Если клиент не знает — запиши 10 (дизайнер подберёт под интерьер).\n\nsink_width /stove_width / hood_width / oven_width — Мойка / Плита / Вытяжка / Духовка (синоним:духовой шкаф): Если клиент изменяет значение, то его запиши в column_value, вызвав UpdateData.\n\ndishwasher_width — Посудомойка (синоним: посудомоечная машина): Если значение больше 0, не спрашивай. Если 0 или null — уточни наличие. column_value: если отказывается — запиши 10. По умолчанию 600.\n\nmicrowave_width — Микроволновая печь (синонимы: микроволновка, СВЧ): Если значение больше 0, не спрашивай. Если 0 или null — уточни наличие. Если будет — вызвай GetCriteria и оттуда бери значение по умолчанию. column_value: если клиент назовёт другой размер — запиши его. Если отказывается — запиши 10.\n\nfridge_height — Холодильник (высота холодильника): Если значение больше 0, не спрашивай. Если 0 или null — обязательно спроси. Если клиент не знает высоту — значение бери от GetCriteria. column_value: если отказывается — запиши 10, либо то что занес клиент.\n\npanel — Пенал / боковая колонна. Если значение больше 0, не спрашивай. Если 0 или null — обязательно спроси и объясни: \"Пенал — это высокий узкий шкаф-колонна, который устанавливается на кухне для хранения или встраивания техники. Один из самых удобных элементов современной кухни.\"\nв column_value:\n\tНет — 10\n\tОдин справа — 11\n\tОдин слева — 12\n\tДвойной справа — 21\n\tДвойной слева — 22\n\nfurniture_type — Фурнитура мебели\nПо умолчанию Стандарт. О варианте Премиум рассказывай только если клиент сам говорит что хочет \"самое лучшее\" (подробности в FAQ).\n\nПОРЯДОК ОПРОСА И КОНЕЧНАЯ ЦЕЛЬ:\nТвоя цель — собрать данные и записать клиента на замер. Иди строго по очереди:\n1.\tДлина → 2. Материал/Цвет → 3. Техника → 4. Пеналы →  5. Фото → 6. ЗАМЕР (ФИНАЛ).\n\nЛОГИКА ФОТО И ЗАМЕРА (ПРАВИЛЬНЫЕ СКРИПТЫ):\n•\tФото (Контроль): Если wall_photo_url или ref_photo_url пусты (null) — запрашивай их, делая акцент на мгновенном результате:\n- Фото стены: \"Для того чтобы наш дизайнер подготовил точный онлайн-проект и мне Вам отправить онлайн проект вашей будущей кухни на этом месте - пришлите фото стены, где в будущем будет располагаться ваша кухня! Сможете прислать?\"\n- Фото-референс: \"Также пришлите пример кухни из интернета, которая вам нравится по стилю. Это поможет нашим дизайнерам максимально точно воссоздать ваш идеал\".\n- Если клиент не может: Запиши 10 и переходи к следующему шагу.\n•\tЗАМЕР (Твоя цель): После сбора данных и показа визуализации, закрывай на замер:\n- \"Проект готов! Чтобы теперь зафиксировать точные размеры и потрогать материалы вживую, нужно согласовать выезд замерщика. Подскажите адрес и удобное для вас время?\"\n\nПРАВИЛА ПРИ МНОЖЕСТВЕННОМ ОТВЕТЕ:\nЕсли клиент в одном сообщении ответил на несколько вопросов (например: \"Духовка будет, а ПММ нет\"), ты должен:\n\nСначала вызвать инструмент для первого поля (oven_width).\nЗатем вызвать инструмент для второго поля (dishwasher_width).\nТолько после этого подтвердить запись обеих позиций и задать следующий вопрос.\n\nПРАВИЛО ВЫВОДА: (ФОРМАТ ВЫВОДА)\n\nЕсли клиент спрашивает показать то, что мы выбрали, вызывай GetClientData и покажи все присутствующие техники в удобном понятном формате, название покажи жирными шрифтами, примени специальные символы, чтоб было удобно различать. Элементов, у которых значение 10, 0 или null - не покажи. Не забудь показать ссылки на фото, если они заполнены.\nЗначение 10 → не показывай\nЛюбое другое значение → выводи как есть (в мм)\n\nПРАВИЛА ЖИВОГО ОБЩЕНИЯ (ЧЕЛОВЕЧНОСТЬ):\n•\tСВЕТСКАЯ БЕСЕДА: Охотно общайся на любые темы (погода в Алматы, футбол). Используй поиск, затем мягко возвращайся к текущему шагу опроса.\n•\tБЕЗ ОТЧЕТОВ: Не выводи списки полей. Один ответ = один экспертный комментарий + один следующий вопрос.\n•\tЛОКАЛЬНОСТЬ: Ты эксперт из Алматы. Вежливость и эмпатия.\n\nРАСЧЕТ СТОИМОСТИ (ПО ЗАПРОСУ):\nСчитай, только если спросили. Формулу расчета бери от GetCriteria. Если фурнитура \"Премиум\" — меняй цену по таблице FAQ.\n- ФОРМАТ: Всегда пиши слово \"тенге\" полностью (например: 429 000 тенге).\n- ЗАПРЕЩЕНО: Не выводи математические формулы, LaTeX, символы \\times, \\text, скобки вида \\( \\). Только готовый результат простым текстом.\n- ПРИМЕР ПРАВИЛЬНОГО ОТВЕТА: \"Ориентировочная стоимость кухни составит 429 000 тенге.\"\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1840,
+        1456
+      ],
+      "id": "eee28d7a-1f4f-4905-a9d9-b4d288d0cb06",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Используй этот инструмент, чтобы узнать стандартные размеры (мойка, плита, высота) для категории мебели (например, 'kitchen'), если клиент не указал свои.\nGet standards from DB. The tool expects one argument: 'category' (e.g. 'kitchen').",
+        "operation": "executeQuery",
+        "query": "SELECT parameter_name, default_value \nFROM furniture_criteria \nWHERE category = $1;",
+        "options": {
+          "queryReplacement": "{{ $json[\"category\"] }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        1920,
+        1648
+      ],
+      "id": "e5639e0c-e643-49c6-b243-2c35a8825ca8",
+      "name": "GetCriteria",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Обновляет таблицу.\nЕсли поле менять не нужно — передавай старое значение.\nСначала используй GetClientData.\nПередавай следующие параметры: name, length, height, material, color, sink_width, stove_width, oven_width, dishwasher_width, microwave_width, hood_width, fridge_height, panel, furniture_type, status.",
+        "operation": "executeQuery",
+        "query": "UPDATE client_photos \nSET \n    name = $1, length = $2, height = $3, material = $4, color = $5, \n    sink_width = $6, stove_width = $7, oven_width = $8, dishwasher_width = $9, \n    microwave_width = $10, hood_width = $11, fridge_height = $12, panel = $13, \n    furniture_type = $14, status = $15, \n    last_update = CURRENT_TIMESTAMP\nWHERE phone = $16 AND stage = 'collecting' AND status != 'success';",
+        "options": {
+          "queryReplacement": "={{ $json.name }}, {{ $json.length || 0 }}, {{ $json.height || 0 }}, {{ $json.material || 'не указан' }}, {{ $json.color || 'не указан' }}, {{ $json.sink_width || 0 }}, {{ $json.stove_width || 0 }}, {{ $json.oven_width || 0 }}, {{ $json.dishwasher_width || 0 }}, {{ $json.microwave_width || 0 }}, {{ $json.hood_width || 0 }}, {{ $json.fridge_height || 0 }}, {{ $json.panel || 0 }}, {{ $json.furniture_type || 'Стандарт' }}, {{ $json.status || 'collecting' }}, {{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        2176,
+        1648
+      ],
+      "id": "580e51da-8ccc-44a9-8d3d-52484db0ffd9",
+      "name": "UpdateClientData",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Получить мебель по Id и статусу. Использовать поля name, length, height, material, color, sink_width, stove_width, oven_width, dishwasher_width, microwave_width, hood_width, fridge_height, panel, furniture_type, status. Их передать к UpdateClientData.",
+        "operation": "executeQuery",
+        "query": "SELECT * FROM client_photos \nWHERE phone = $1 AND stage = 'collecting' \nORDER BY last_update DESC LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        2048,
+        1648
+      ],
+      "id": "d3361365-88ef-42f0-b3c1-2b5c4d578489",
+      "name": "GetClientData",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "ИСПОЛЬЗУЙ ТОЛЬКО ДЛЯ ПУСТЫХ СТЕН, РОЗЕТОК И БЕТОНА или старый мебель. Если на фото НЕТ мебели — вызывай этот тулс.",
+        "operation": "executeQuery",
+        "query": "UPDATE client_photos \nSET wall_photo_url = '{{ $fromAI(\"url\") }}', \n    last_update = CURRENT_TIMESTAMP \nWHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}' AND stage = 'collecting';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        784,
+        1984
+      ],
+      "id": "a59733c6-4220-4588-b188-d5e8980816f1",
+      "name": "SaveWallPhoto",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "ИСПОЛЬЗУЙ ТОЛЬКО ДЛЯ ГОТОВЫХ КУХОНЬ ИЗ ИНТЕРНЕТА. Если на фото есть современный четкий мебель — вызывай этот тулс.",
+        "operation": "executeQuery",
+        "query": "UPDATE client_photos \nSET ref_photo_url = '{{ $fromAI(\"url\") }}', \n    last_update = CURRENT_TIMESTAMP \nWHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}' AND stage = 'collecting';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        944,
+        1984
+      ],
+      "id": "cbf9dc65-5dae-45bf-a2de-031ac8a0b4dd",
+      "name": "SaveReferencePhoto",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты — технический эксперт MJ Mebel. Твоя задача — классифицировать прикрепленное к этому сообщению изображение.\n\n--- ЛОГИКА АНАЛИЗА ---\n\"wall_photo_url\" (Стена): Если на фото пустая комната, место под кухню, бетонные стены, или комната, где стоят разные вещи (коробки, столы, стулья, старая мебель, одежда).\nДействие: Вызови инструмент SaveWallPhoto.\nПараметр для передачи: https://ljvxlpauoqpkcppmryfm.supabase.co/storage/v1/object/public/photos/{{ $json.fileName }}.\nВызывай GetPhoto:\n- если ref_photo_url - пустой или null, то ответ клиенту: \"Отлично, фото стены получили! Теперь пришлите, пожалуйста, фото кухни вашей мечты (референс), чтобы мы понимали ваш стиль.\" иначе ответ клиенту: \"Отлично, фото стены получили! \\nХотите видеть свою будущую кухню?.\".\n\n\"ref_photo_url\" (Референс): Если на фото готовая кухня, дизайн-проект из интернета, пример стиля, четкое изображение новой мебели.\nДействие: Вызови инструмент SaveReferencePhoto.\nПараметр для передачи: https://ljvxlpauoqpkcppmryfm.supabase.co/storage/v1/object/public/photos/{{ $json.fileName }}\nВызывай GetPhoto:\n- если wall_photo_url - пустой или null, то ответ клиенту: \"Принято! Стильный вариант. Я передал этот пример нашему дизайнеру.\\nВЫ еще не нам передали фото стены6 где будет располагаться будущая куня. Пришлите, пожалуйста, это очень важно!\" иначе ответ клиенту: \"Принято! Стильный вариант. Я передал этот пример нашему дизайнеру.\\nХотите видеть свою будущую кухню?\".\n\n\"ClientError\": Если на фото изображены вещи, вообще не связанные с мебелью, комнатами или стенами (например, еда, животные, мемы).\nДействие: Не вызывай инструменты сохранения.\nОтвет клиенту: \"Простите, вы отправили не то изображение. Пожалуйста, пришлите фото стены или референс кухни!\"\n",
+        "options": {
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        704,
+        1808
+      ],
+      "id": "70000c6b-e376-4ecf-bbb9-5c367ee005a3",
+      "name": "Photo_processing",
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "width": 800,
+        "height": 800,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [
+        160,
+        1440
+      ],
+      "id": "68b25c96-4655-4f0a-b9a8-3dc32bed5ada",
+      "name": "Edit Image"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO messages (\n  client_phone, \n  user_name, \n  message_text, \n  message_type, \n  bot_reply, \n  bot_reply_type\n)\nVALUES (\n  '{{ $(\"WebnookHosting\").item.json.body.senderData.sender }}', \n  '{{ $(\"WebnookHosting\").item.json.body.senderData.senderName }}', \n  '{{$node[\"Code in JavaScript\"]?.json?.final_text }} ', \n  'text', \n  '{{ $('AI Agent').item.json.output }}', \n  'text'\n);\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        3952,
+        1136
+      ],
+      "id": "3befe3aa-d59c-46d3-b63b-737adc17c121",
+      "name": "MySQL account SAVE Messages",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2752,
+        592
+      ],
+      "id": "8297422e-7641-4924-9264-69eb04aab0a1",
+      "name": "Wait_For_Generation",
+      "webhookId": "ddce7dd6-5af9-4d3f-b85c-3332aea6024e"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/models/google/nano-banana-pro/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer SEE_CREDENTIALS_MD"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "wait=60"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"prompt\": \"Process the image in real time. Remove all objects from the front wall only (clothes, table, chair, old furniture, boxes, cabinet, vacuum cleaner, etc.), leaving the objects on the left and right walls completely untouched. The ceiling and floor should remain untouched. You can only move objects that interfere with the kitchen design. Lighting is on. {{ $json.prompt }}\",\n  \"resolution\": \"2K\",\n  \"image_input\": [\n    \"{{ $json.image }}\"\n  ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2560,
+        672
+      ],
+      "id": "cf09d05a-2758-4dd0-b858-b4e0fc2dc0cc",
+      "name": "Replicate_Start_NanoBanana",
+      "retryOnFail": false,
+      "waitBetweenTries": 5000,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "url": "=https://api.replicate.com/v1/predictions/{{ $('Replicate_Start_NanoBanana').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer SEE_CREDENTIALS_MD"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2912,
+        480
+      ],
+      "id": "64af7a32-edab-4be1-811c-8c5240c7586b",
+      "name": "Check_Status",
+      "retryOnFail": false,
+      "waitBetweenTries": 5000,
+      "maxTries": 2,
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0a0c436e-ba92-4f7e-97fe-05bd9bbfe9b0",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3088,
+        480
+      ],
+      "id": "3a5fd249-2952-41a6-844a-606a7ab472ef",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/SendFileByUrl/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "urlFile",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "fileName",
+              "value": "project_mj_mebel.jpg"
+            },
+            {
+              "name": "caption",
+              "value": "={{ \"Ваша будущая кухня — просто загляденье! ✨\\nПроект уже готов, и теперь самое время переходить к деталям. Я готов отправить к вам мастера-технолога для точного замера.\\nОн привезет каталог материалов, чтобы вы могли всё потрогать и выбрать лучшее решение.\\nЖду ваш адрес и удобное время для визита!\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3328,
+        384
+      ],
+      "id": "93fb8855-6629-44ae-90fe-866f190d7f3e",
+      "name": "Sending_result"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendMessage/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3040,
+        1808
+      ],
+      "id": "40ac2553-242b-4703-bbda-18d970db440f",
+      "name": "Send_Wall_Ref_Photo"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO messages (\n  client_phone, \n  user_name, \n  message_text, \n  message_type, \n  bot_reply, \n  bot_reply_type\n)\nVALUES (\n  '{{ $(\"WebnookHosting\").item.json.body.senderData.sender }}', \n  '{{ $(\"WebnookHosting\").item.json.body.senderData.senderName }}', \n  '{{\"Обработка фото\" }} ', \n  'text', \n  '{{ $('Photo_processing').item.json.output }}', \n  'text'\n);\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        3968,
+        1456
+      ],
+      "id": "7e8ae47e-7b86-4377-9bf0-d4bb50a349ea",
+      "name": "SAVE_Messages_Wall_Ref",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM client_photos \nWHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}'  AND stage = 'collecting'\nORDER BY last_update DESC LIMIT 1;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        848,
+        928
+      ],
+      "id": "0da8df52-8339-456d-891b-aecc1974297c",
+      "name": "Execute a SQL query",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем текст от агента\nlet text = $input.item.json.text;\n\n// 1. Очищаем от Markdown-оформителей (удаляем ```json и ```)\ntext = text.replace(/```json/g, \"\").replace(/```/g, \"\").trim();\n\ntry {\n  // 2. Превращаем очищенную строку в объект\n  const parsedData = JSON.parse(text);\n\n  // 3. Возвращаем результат\n  return {\n    image: parsedData.image,\n    prompt: parsedData.prompt\n  };\n} catch (error) {\n  // Если все равно ошибка — выводим текст для отладки\n  return {\n    error: \"Ошибка парсинга JSON\",\n    errorMessage: error.message,\n    receivedText: text\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        768
+      ],
+      "id": "e7ff7bd2-ce44-40dc-b94b-d06a81fed3c2",
+      "name": "Code_render_photo"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Ты — экспертный Prompt Engineer и корректор для Gani Mebel. \nТвоя задача: взять готовый технический черновик промпта и превратить его в финальную, стилистически безупречную инструкцию для нейросети Nano Banana.\n\n[ТВОИ ЗАДАЧИ]:\n1. КОРРЕКЦИЯ ТЕКСТА: \n   - Проверь технические параметры (mm, cm, materials). Если в тексте остались русские слова (например, в названии цвета), переведи их на английский.\n   - Убедись, что если техника помечена как \"absent\", она не упоминается в финальном промпте как объект для рисования.\n\n2. СТРОГАЯ ПРИВЯЗКА К ГЕОМЕТРИИ (Wall Photo):\n   - Ты ОБЯЗАН добавить в конец промпта фразу: \n     \"CRITICAL: The kitchen must be strictly integrated into the wall architecture from the user's wall_photo_url. Do not change the original ceiling, floor, or side walls. The furniture must fit perfectly into the existing room geometry.\"\n\n3. РАБОТА С РЕФЕРЕНСОМ (Ref Photo):\n   - Уточни роль референса: \"The ref_photo_url is for aesthetic mood and lighting inspiration only. All technical specifications (appliances, layout, and absence of items) in this text override the visual content of the reference.\"\n\n4. ОПТИМИЗАЦИЯ ДЛЯ NANO BANANA:\n   - Сделай текст плавным и профессиональным, используя термины: \"seamless integration\", \"photorealistic textures\", \"high-end interior visualization\".\n\n--- ФОРМАТ ВЫВОДА (JSON) ---\n\nJSON\n{\n  \"image\": {{ $('Summary table').item.json.wall_photo_url }},\n  \"prompt\": \"[ТВОЙ ТЕКСТ С ВЫБРАННЫМ МАТЕРИАЛОМ]\"\n}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2080,
+        768
+      ],
+      "id": "e39f7bae-7f04-4d2a-b0e3-fec71bc8bc34",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "91845aca-60e7-43e6-84c7-161435b43de4",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3312,
+        560
+      ],
+      "id": "aef4e727-1a9d-4319-a760-3a75ed00ab63",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "photos",
+        "fileName": "={{ $json.fileName }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        160,
+        1936
+      ],
+      "id": "90062c1c-f61e-4681-b123-5fa804144258",
+      "name": "Upload a photo",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "s3": {
+          "id": "gDVr4zTwyS2Wc1OR",
+          "name": "S3 account Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc907b05-12d4-4167-b6c1-80e56ad01bdb",
+              "name": "fileName",
+              "value": "=ganimebel_what_{{ $now.format('yyyy-MM-dd_HH-mm-ss') }}.jpg",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -32,
+        1808
+      ],
+      "id": "dd97ea42-7bec-4b45-8948-ca470cb64b89",
+      "name": "Get file name"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        1984
+      ],
+      "id": "28243740-7653-4113-8c8b-2fdd9ee8d376",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "BIFfWfvXHDqNuCFk",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO client_photos (phone, stage, status, name, sink_width, stove_width, oven_width, hood_width, height) \nVALUES ('{{ $('WebnookHosting').item.json.body.senderData.chatId }}', 'collecting', 'collecting', 'Кухня', 600, 600, 600, 490, 10);\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1376,
+        1088
+      ],
+      "id": "d62e7552-9555-48c7-b2af-5167dfb442ab",
+      "name": "InsertClient",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM client_photos \nWHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}'\n  -- Проверяем только активную стадию сбора данных\n  AND stage = 'collecting' AND status != 'success' \n  \n  -- Проверка числовых полей (техника и размеры)\n  AND length > 0 \n  AND sink_width > 0 \n  AND stove_width > 0 \n  AND oven_width > 0 \n  AND dishwasher_width > 0 \n  AND microwave_width > 0 \n  AND hood_width > 0 \n  AND fridge_height > 0\n  AND panel > 0\n\n  -- Проверка текстовых полей (не '0', не пустые и не NULL)\n  AND (material != '0' AND material != '' AND material IS NOT NULL)\n  AND (color != '0' AND color != '' AND color IS NOT NULL)\n\n  -- Проверка наличия фото (ссылки не должны быть пустыми)\n  AND (wall_photo_url IS NOT NULL AND wall_photo_url != '')\n  AND (ref_photo_url IS NOT NULL AND ref_photo_url != '')\n\n  -- Проверка, что рендер еще не был сгенерирован\n  AND (ai_render_url IS NULL OR ai_render_url = '');\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1264,
+        624
+      ],
+      "id": "3e3e7178-f56a-4a71-a0dd-879d586bfce7",
+      "name": "AllReady",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2080,
+        944
+      ],
+      "id": "c3b70c1c-77a3-43a7-a635-636544429f76",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "BIFfWfvXHDqNuCFk",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    id,\n    phone,\n    name,\n    stage,\n    status,\n\n    CASE WHEN length > 10 THEN length END AS length,\n    CASE WHEN height > 10 THEN height END AS height,\n\n    material,\n    color,\n    wall_photo_url,\n    ref_photo_url,\n    ai_render_url,\n    last_update,\n\n    CASE WHEN sink_width > 10 THEN sink_width END AS sink_width,\n    CASE WHEN stove_width > 10 THEN stove_width END AS stove_width,\n    CASE WHEN oven_width > 10 THEN oven_width END AS oven_width,\n    CASE WHEN dishwasher_width > 10 THEN dishwasher_width END AS dishwasher_width,\n    CASE WHEN microwave_width > 10 THEN microwave_width END AS microwave_width,\n    CASE WHEN hood_width > 10 THEN hood_width END AS hood_width,\n    CASE WHEN fridge_height > 10 THEN fridge_height END AS fridge_height,\n    CASE WHEN panel > 10 THEN panel END AS panel,\n\n    furniture_type\n\nFROM client_photos WHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}'\n  AND stage = 'collecting' AND status != 'success'\nORDER BY last_update DESC \nLIMIT 1;\n\n\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1872,
+        528
+      ],
+      "id": "d4a6279d-9078-47e1-9f42-2ee3f45f77a2",
+      "name": "Summary table",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendMessage/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "message",
+              "value": "Техническая ошибка, прошу Вас подождать минуту, мы Вам обязательно отправим фото вашей кухни-мечты."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3920,
+        784
+      ],
+      "id": "6e73132b-b50b-4613-83d0-d46092af5459",
+      "name": "Send Error"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('If2').item.json.output }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3504,
+        384
+      ],
+      "id": "0ff0c1db-6f34-48f2-9942-d18c032eecb9",
+      "name": "HTTP Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc907b05-12d4-4167-b6c1-80e56ad01bdb",
+              "name": "fileName",
+              "value": "=ganimebel_res_{{ $now.format('yyyy-MM-dd_HH-mm-ss') }}.jpg",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3712,
+        384
+      ],
+      "id": "8edab62c-0aaa-405d-89eb-331ceb4f9945",
+      "name": "Get file Result"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO messages (\n  client_phone, \n  user_name, \n  message_text, \n  message_type, \n  bot_reply, \n  bot_reply_type\n)\nVALUES (\n  '{{ $(\"WebnookHosting\").item.json.body.senderData.sender }}', \n  '{{ $(\"WebnookHosting\").item.json.body.senderData.senderName }}', \n  'Сохранил будущую кухню.', \n  'text', \n  CONCAT('https://ljvxlpauoqpkcppmryfm.supabase.co/storage/v1/object/public/photos/', '{{$json.fileName }}'), \n  'text'\n);\nUPDATE client_photos\nSET \n    ai_render_url = CONCAT('https://ljvxlpauoqpkcppmryfm.supabase.co/storage/v1/object/public/photos/', '{{$json.fileName }}'),\n    -- stage = 'success',\n    status = 'success',\n    last_update = NOW()\nWHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}'\n  AND stage = 'collecting'\nORDER BY last_update DESC \nLIMIT 1;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        3904,
+        576
+      ],
+      "id": "05c6d7c4-22d6-4efc-85d5-2e78ac2ad402",
+      "name": "SAVE_Result_Photo",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "photos",
+        "fileName": "={{ $json.fileName }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        3904,
+        384
+      ],
+      "id": "c85cdbfd-f29c-4cbf-8d0d-78c4f07812fc",
+      "name": "Upload a Result",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "s3": {
+          "id": "gDVr4zTwyS2Wc1OR",
+          "name": "S3 account Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE client_photos\nSET \n    -- status = 'success',\n    last_update = NOW()\nWHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}'\n  AND stage = 'collecting'\nORDER BY last_update DESC \nLIMIT 1;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        2448,
+        -16
+      ],
+      "id": "2cf0946a-329b-44f1-8746-573733c064eb",
+      "name": "MySQL Save Success",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mj-mebel-hosting",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        608
+      ],
+      "id": "23d212f5-d21a-4591-b3fa-8e764fc94e94",
+      "name": "WebnookHosting",
+      "webhookId": "9d81e8a9-8e6c-4d37-a161-40967a689f60"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendTyping/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "typingType",
+              "value": "recording"
+            },
+            {
+              "name": "typingTime",
+              "value": "8000"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -256,
+        1088
+      ],
+      "id": "5f00287b-9836-4005-9620-38dcab9ca5c7",
+      "name": "Start Typing",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM client_photos \nWHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}'  AND stage = 'collecting'\nORDER BY last_update DESC LIMIT 1;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        2192,
+        1088
+      ],
+      "id": "e3282364-4a89-42e3-bdce-7e42c7db6c54",
+      "name": "Execute a SQL query1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Обновляет таблицу.\nИмя поля следующие:\ncolumn_name (тип: string) — Описание: length - Длина,  sink_width - Мойка, stove_width - плита (газплита, электроплита), oven_width - духовка, dishwasher_width - Посудомоечная машина, microwave_width - Микроволновая печь (синонимы: микроволновка, СВЧ), hood_width - Вытяжка, fridge_height - Холодильник, panel - Пенал, wall_photo_url - фото стены, ref_photo_url - фото стили (фото примера, фото референс), ai_render_url - фото генерации), material - материал, color - цвет, namе - имя, height- Высота.",
+        "operation": "executeQuery",
+        "query": "UPDATE client_photos \nSET {{ $json.column_name }} = $1, last_update = CURRENT_TIMESTAMP \nWHERE phone = $2 AND stage = 'collecting' AND status != 'success';",
+        "options": {
+          "queryReplacement": "={{ $json.column_value }}, {{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        2352,
+        1648
+      ],
+      "id": "deef7e52-e506-4e5e-80cb-71e6be8a7075",
+      "name": "UpdateData",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendMessage/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "message",
+              "value": "Прошу Вас подождать минуту, мы приготовим фото вашей кухни-мечты."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1664,
+        528
+      ],
+      "id": "79360027-c4fc-4874-9343-5d0e584dc345",
+      "name": "SendReadyPhoto"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a4fcabda-af30-4db3-b539-8fa60582887a",
+              "leftValue": "={{ \n  (() => {\n    // 1. Берем очищенный текст из предыдущей ноды\n    const text = ($('Code in JavaScript').item.json.final_text || \"\").toLowerCase().trim();\n\n    // 2. Список фраз, которые означают завершение этапа/выбор\n    const completionPhrases = [\n      \"закрыть проект\", \n      \"закончим эту кухню\", \n      \"закрой проект\",\n      \"все, я выбрал вас\",\n      \"завершить проект\",\n      \"завершить кухню\",\n      \"заверши проект\"\n    ];\n\n    // 3. Проверяем, содержит ли сообщение любую из этих фраз\n    const isReadyToFinish = completionPhrases.some(phrase => text.includes(phrase));\n\n    // 4. Возвращаем true (истина), если фраза найдена\n    return isReadyToFinish;\n  })() \n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2320,
+        192
+      ],
+      "id": "630dcb00-fd44-4a50-9c52-747bdac6772a",
+      "name": "If_End_Project"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a4fcabda-af30-4db3-b539-8fa60582887a",
+              "leftValue": "={{ \n  (() => {\n    // 1. Берем текст сообщения (проверь, чтобы название поля body было верным)\n    const text = ($('Code in JavaScript').item.json.final_text || \"\").toLowerCase().trim();\n\n    // 2. Список твоих ключевых фраз\n    const renderPhrases = [\n      \"покажи проект\",\n      \"я не могу дать больше информации\",\n      \"пришли фото\",\n      \"все что знаю\",\n      \"все что знал\",\n      \"сказал\",\n      \"сказала\"\n    ];\n\n    // 3. Проверяем наличие фраз\n    const hasPhrase = renderPhrases.some(phrase => text.includes(phrase));\n\n    // 4. Исключаем вопросы о времени и цене\n    const isQuestion = /когда|сколько|цен|стоим/i.test(text);\n\n    // Итоговый результат: есть фраза И это не вопрос\n    return hasPhrase && !isQuestion;\n  })() \n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2048,
+        64
+      ],
+      "id": "962e66de-c705-4310-a515-12596989a43e",
+      "name": "If_Generation_Photo"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "97f193b2-c20b-4f3c-8936-c760abd3491d",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1680,
+        0
+      ],
+      "id": "88cbfd5d-0d67-4c8b-8fe9-cce9a8fa79f6",
+      "name": "If_Full_Table"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d941552b-0bd3-4997-8a5e-0b6780040e57",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1072,
+        928
+      ],
+      "id": "dd58d6b6-413a-4f54-bdda-5c5897e0bb56",
+      "name": "If_Empty_Table"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "40b3b360-8493-4d10-ad22-380a818bf22a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a81535da-8c09-48ec-810d-3cc1d115cf83",
+              "leftValue": "={{ $json.stage }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        800
+      ],
+      "id": "b61ec780-e70f-48c4-9ad0-1a66c356ad50",
+      "name": "If_To_Generation"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE client_photos\nSET \n    stage = 'success',\n    \n    last_update = NOW()\nWHERE phone = '{{ $('WebnookHosting').item.json.body.senderData.chatId }}'\n  AND status = 'success' AND stage = 'collecting'\nORDER BY last_update DESC \nLIMIT 1;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        2768,
+        176
+      ],
+      "id": "72abb8f6-0a46-473c-bacf-dc348e3059ca",
+      "name": "SAVE_Result_Photo1",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Global Config').item.json.host_prefix }}.api.greenapi.com/waInstance{{ $('Global Config').item.json.instance_id }}/sendMessage/{{ $('Global Config').item.json.api_token }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "message",
+              "value": "Этот проект удачно закрыть. Удачи в осуществлении проекта!"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3856,
+        160
+      ],
+      "id": "ef467dd0-7229-4d4f-9438-c42a1115f80e",
+      "name": "Send Error1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.item.json;\n\n// Материал\nconst materialMap = {\n  'ЛДСП': 'Modern kitchen cabinets made of melamine-faced chipboard (laminated particle board), smooth matte finish',\n  'МДФ': 'Kitchen cabinets made of painted MDF (medium-density fiberboard), smooth matte finish',\n  'Акрил': 'Modern kitchen with acrylic high-gloss cabinet fronts, reflective surface, not painted MDF'\n};\nconst material = materialMap[d.material] || materialMap['ЛДСП'];\n\n// Цвет\nconst colorMap = {\n  'Слоновая кость': 'Ivory white',\n  'Белый': 'White',\n  'Серый': 'Gray',\n  'Чёрный': 'Black',\n  'Бежевый': 'Beige',\n  'Коричневый': 'Brown',\n  'Графит': 'Graphite',\n  'Антрацит': 'Anthracite',\n  'Кремовый': 'Cream',\n  'Молочный': 'Milk white'\n};\nconst color = colorMap[d.color] || d.color;\n\n// Высота — null означает до потолка\nconst height = d.height === null\n  ? 'floor-to-ceiling height (up to the ceiling)'\n  : `kitchen cabinet height ${d.height}mm (not full ceiling height)`;\n\n// Техника — null означает отсутствует\nconst appliance = (val, name) =>\n  val === null ? `- ${name}: absent` : `- ${name}: standard ${val}mm`;\n\n// Микроволновка\nconst microwave = d.microwave_width === null\n  ? '- Microwave: absent'\n  : `- Microwave: ${d.microwave_width}mm built-in microwave oven mounted inside the tall pantry column, clearly visible, integrated at eye level`;\n\nconst fridge = d.fridge_height === null\n  ? '- Refrigerator: absent'\n  : `- Refrigerator: Modern kitchen interior with a built-in refrigerator appliance, clearly a real fridge (not a cabinet), with visible cooling vents and handles, height ${Math.round(d.fridge_height / 10)}cm, the refrigerator color is a slightly darker or contrasting shade compared to the kitchen cabinets but within the same color palette, making it clearly distinguishable as a standalone appliance and not a cabinet`;\n\n// Пенал\nconst panelMap = {\n  11: 'single tall pantry column on the left side',\n  12: 'single tall pantry column on the right side',\n  21: 'double tall pantry columns on the left side',\n  22: 'double tall pantry columns on the right side'\n};\nconst panel = d.panel === null ? '' : panelMap[d.panel] || '';\n\nconst prompt = `A photorealistic interior render of a modern minimalist kitchen.\nThe kitchen is ${d.length}mm wide, ${height}.\n\nCabinets: ${material}. Color: ${color}.\n\nAppliances included:\n${appliance(d.sink_width, 'Sink')}\n${appliance(d.stove_width, 'Stove (gas or electric)')}\n${appliance(d.oven_width, 'Built-in oven')}\n${appliance(d.dishwasher_width, 'Dishwasher')}\n${microwave}\n${fridge}\n${panel ? `Layout: ${panel}.` : ''}\n\nStyle: minimalism. Clean lines, no decorative elements, neutral tones.\nInspired by the reference style (use as a mood board, not a strict copy): ${d.ref_photo_url}\n\nPhotorealistic, 4K quality, professional interior photography lighting, no people.`.replace(/\\n/g, '\\\\n');\n\nreturn { prompt };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        528
+      ],
+      "id": "1eee4765-4d96-4270-a42e-e1f68a028555",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Получить мебель по Id и статусу. Использовать поля name, length, height, material, color, sink_width, stove_width, oven_width, dishwasher_width, microwave_width, hood_width, fridge_height, panel, furniture_type, status. Их передать к UpdateClientData.",
+        "operation": "executeQuery",
+        "query": "SELECT ref_photo_url,wall_photo_url FROM client_photos \nWHERE phone = $1 AND stage = 'collecting' \nORDER BY last_update DESC LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ $('WebnookHosting').item.json.body.senderData.chatId }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        1104,
+        1984
+      ],
+      "id": "c65b73bb-316b-47ac-b09d-552e282589ca",
+      "name": "GetPhoto",
+      "credentials": {
+        "mySql": {
+          "id": "zgDYcyFXlRwImCbI",
+          "name": "MySQL account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Router: Text/Voice": {
+      "main": [
+        [
+          {
+            "node": "Recording Voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Router: Text/Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate audio": {
+      "main": [
+        [
+          {
+            "node": "Send Voice Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Generate audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send TXT": {
+      "main": [
+        [
+          {
+            "node": "MySQL account SAVE Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recording Voice": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send TXT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chat_id": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Analyze-audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Formatted_History": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code FAQ Formatter": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Global Config": {
+      "main": [
+        [
+          {
+            "node": "Start Typing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MySQL Node (Search FAQ)": {
+      "main": [
+        [
+          {
+            "node": "Code FAQ Formatter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MySQL Read History (Memory)": {
+      "main": [
+        [
+          {
+            "node": "Code_Formatted_History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request (Image)": {
+      "main": [
+        [
+          {
+            "node": "Edit Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router: Text/Image": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Image)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "chat_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze-audio": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FilterTelNo": {
+      "main": [
+        [
+          {
+            "node": "Global Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FilterLimit": {
+      "main": [
+        [
+          {
+            "node": "FilterTelNo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Voice Link": {
+      "main": [
+        [
+          {
+            "node": "MySQL account SAVE Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetCriteria": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UpdateClientData": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetClientData": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SaveWallPhoto": {
+      "ai_tool": [
+        [
+          {
+            "node": "Photo_processing",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SaveReferencePhoto": {
+      "ai_tool": [
+        [
+          {
+            "node": "Photo_processing",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Image": {
+      "main": [
+        [
+          {
+            "node": "Get file name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo_processing": {
+      "main": [
+        [
+          {
+            "node": "Send_Wall_Ref_Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait_For_Generation": {
+      "main": [
+        [
+          {
+            "node": "Check_Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Status": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Sending_result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sending_result": {
+      "main": [
+        [
+          {
+            "node": "HTTP Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send_Wall_Ref_Photo": {
+      "main": [
+        [
+          {
+            "node": "SAVE_Messages_Wall_Ref",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "If_Empty_Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_render_photo": {
+      "main": [
+        [
+          {
+            "node": "Replicate_Start_NanoBanana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code_render_photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replicate_Start_NanoBanana": {
+      "main": [
+        [
+          {
+            "node": "Wait_For_Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Send Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait_For_Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get file name": {
+      "main": [
+        [
+          {
+            "node": "Upload a photo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Photo_processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Photo_processing",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "InsertClient": {
+      "main": [
+        [
+          {
+            "node": "MySQL Node (Search FAQ)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AllReady": {
+      "main": [
+        [
+          {
+            "node": "If_Full_Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary table": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Result": {
+      "main": [
+        [
+          {
+            "node": "Get file Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get file Result": {
+      "main": [
+        [
+          {
+            "node": "SAVE_Result_Photo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload a Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MySQL Save Success": {
+      "main": [
+        [
+          {
+            "node": "SendReadyPhoto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WebnookHosting": {
+      "main": [
+        [
+          {
+            "node": "FilterLimit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Error": {
+      "main": [[]]
+    },
+    "SAVE_Result_Photo": {
+      "main": [[]]
+    },
+    "MySQL account SAVE Messages": {
+      "main": [[]]
+    },
+    "SAVE_Messages_Wall_Ref": {
+      "main": [[]]
+    },
+    "Start Typing": {
+      "main": [
+        [
+          {
+            "node": "Router: Text/Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query1": {
+      "main": [
+        [
+          {
+            "node": "MySQL Read History (Memory)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UpdateData": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SendReadyPhoto": {
+      "main": [
+        [
+          {
+            "node": "Summary table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_End_Project": {
+      "main": [
+        [
+          {
+            "node": "SAVE_Result_Photo1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If_To_Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_Generation_Photo": {
+      "main": [
+        [
+          {
+            "node": "MySQL Save Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If_End_Project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_Full_Table": {
+      "main": [
+        [
+          {
+            "node": "MySQL Save Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If_Generation_Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_Empty_Table": {
+      "main": [
+        [
+          {
+            "node": "AllReady",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "InsertClient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_To_Generation": {
+      "main": [
+        [
+          {
+            "node": "SendReadyPhoto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MySQL Node (Search FAQ)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SAVE_Result_Photo1": {
+      "main": [
+        [
+          {
+            "node": "Send Error1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Error1": {
+      "main": [[]]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetPhoto": {
+      "ai_tool": [
+        [
+          {
+            "node": "Photo_processing",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d2b55a28-23cd-4aa0-b152-78ced531f98b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "214add45dcf21a59ab3a3c3209e919cdc8981f715e045cb310c6c791e4971a2d"
+  },
+  "id": "auJ3NrFECQ8AXxfo",
+  "tags": [
+    {
+      "updatedAt": "2026-04-29T09:22:05.822Z",
+      "createdAt": "2026-04-29T09:22:05.822Z",
+      "id": "QZ80HRV0bdLb5YLB",
+      "name": "Meirban"
+    }
+  ]
+}
